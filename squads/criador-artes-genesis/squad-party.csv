@@ -1,0 +1,5 @@
+agent_id,name,role,emoji,execution_mode,priority
+briefing-collector,Briefing Collector,Coletador de Briefing de Evento,📋,inline,1
+art-director,Art Director,Diretor de Arte — Gênesis Church,🎨,inline,2
+canva-designer,Canva Designer,Designer Executivo — Geração e Exportação no Canva,🖥️,inline,3
+quality-reviewer,Quality Reviewer,Revisor de Qualidade — Padrão Editorial,✅,inline,4

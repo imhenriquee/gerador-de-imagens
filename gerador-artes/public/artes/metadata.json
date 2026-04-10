@@ -1,0 +1,73 @@
+[
+  {
+    "id": "mnt7r4545uqotr",
+    "filename": "Genesis_CultoDomingo_12abril_story.png",
+    "url": "/artes/culto-domingo-12abril/Genesis_CultoDomingo_12abril_story.png",
+    "evento": "Culto de Domingo",
+    "eventoSlug": "culto-domingo-12abril",
+    "formato": "story",
+    "data": "12 de abril",
+    "categoria": "Cultos",
+    "tags": [
+      "culto",
+      "domingo",
+      "story",
+      "dourado"
+    ],
+    "provider": "pollinations",
+    "savedAt": "2026-04-10T18:02:25.337Z"
+  },
+  {
+    "id": "mnt7nauzbm7159",
+    "filename": "Genesis_CultoDomingo_12abril_post.png",
+    "url": "/artes/culto-domingo-12abril/Genesis_CultoDomingo_12abril_post.png",
+    "evento": "Culto de Domingo",
+    "eventoSlug": "culto-domingo-12abril",
+    "formato": "post",
+    "data": "12 de abril",
+    "categoria": "Cultos",
+    "tags": [
+      "culto",
+      "domingo",
+      "dourado"
+    ],
+    "provider": "pollinations",
+    "savedAt": "2026-04-10T17:59:27.420Z"
+  },
+  {
+    "id": "mnt7g01p1zcuga",
+    "filename": "Genesis_CultoDomingo_12abril_story.png",
+    "url": "/artes/culto-domingo-12abril/Genesis_CultoDomingo_12abril_story.png",
+    "evento": "Culto de Domingo",
+    "eventoSlug": "culto-domingo-12abril",
+    "formato": "story",
+    "data": "12 de abril",
+    "categoria": "Cultos",
+    "tags": [
+      "culto",
+      "domingo",
+      "story",
+      "dourado"
+    ],
+    "provider": "pollinations",
+    "savedAt": "2026-04-10T17:53:46.813Z"
+  },
+  {
+    "id": "mnt78aa1s4zjov",
+    "filename": "Genesis_CultoDomingo_12abril_post.png",
+    "url": "/artes/culto-domingo-12abril/Genesis_CultoDomingo_12abril_post.png",
+    "evento": "Culto de Domingo",
+    "eventoSlug": "culto-domingo-12abril",
+    "formato": "post",
+    "data": "12 de abril",
+    "categoria": "Cultos",
+    "tags": [
+      "culto",
+      "domingo",
+      "dourado",
+      "preto"
+    ],
+    "provider": "pollinations",
+    "savedAt": "2026-04-10T17:47:46.825Z"
+  }
+]

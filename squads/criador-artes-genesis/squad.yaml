@@ -1,0 +1,243 @@
+name: criador-artes-genesis
+description: Squad completo de criação de artes profissionais para a Gênesis Church — do briefing à entrega salva no projeto em todos os formatos
+version: 2.0.0
+language: pt-BR
+
+# Projeto Next.js integrado
+project:
+  root: "gerador-artes"
+  dev_url: "http://localhost:3000"
+  artes_dir: "gerador-artes/public/artes"
+  artes_page: "http://localhost:3000/artes"
+  api:
+    generate: "http://localhost:3000/api/generate"
+    save_image: "http://localhost:3000/api/artes/save"
+    save_metadata: "http://localhost:3000/api/artes"
+    list_artes: "http://localhost:3000/api/artes"
+
+# Agentes do squad
+agents:
+  - briefing-collector
+  - art-director
+  - canva-designer
+  - quality-reviewer
+
+# Pipeline de execução
+pipeline:
+
+  - step: 1
+    name: coleta_briefing
+    type: checkpoint
+    agent: briefing-collector
+    title: "Briefing do Evento"
+    description: |
+      Informe os dados do evento para criação das artes.
+      Preencha o máximo de informações possível.
+    questions:
+      - id: evento_info
+        label: "Dados do evento (preencha o formulário abaixo)"
+        type: free_text
+        placeholder: |
+          NOME DA IGREJA: Gênesis Church
+          TIPO DE EVENTO:
+          TEMA / TÍTULO:
+          VERSÍCULO:
+          DATA:
+          HORÁRIO:
+          LOCAL:
+          PALETA DE CORES:
+          ELEMENTOS VISUAIS DESEJADOS:
+          OBSERVAÇÕES ESPECIAIS:
+      - id: formatos
+        label: "Quais formatos você precisa?"
+        type: choice
+        options:
+          - label: "Todos os 4 formatos (Post + Story + Banner + Flyer)"
+            value: all
+          - label: "Redes sociais (Post Instagram + Story)"
+            value: social
+          - label: "Projeção no culto (Banner 16:9)"
+            value: projection
+          - label: "Apenas Post Instagram"
+            value: post_only
+
+  - step: 2
+    name: direcao_visual
+    type: agent
+    agent: art-director
+    title: "Definir Direção Visual"
+    description: |
+      Com base no briefing, o Art Director define:
+      - Estilo (Dramático / Elegante / Moderno)
+      - Paleta de cores com HEX codes
+      - Tipografia (título + corpo)
+      - Elementos visuais para cada formato
+      - Composição específica por formato (não apenas redimensionada)
+    input_from: coleta_briefing
+    output: direcao_visual
+
+  - step: 3
+    name: aprovacao_direcao
+    type: checkpoint
+    agent: art-director
+    title: "Aprovar Direção Visual"
+    description: |
+      Revise a direção visual proposta antes de criar no Canva.
+    questions:
+      - id: aprovacao
+        label: "A direção visual está aprovada?"
+        type: choice
+        options:
+          - label: "Aprovar e criar os designs no Canva"
+            value: approve
+          - label: "Ajustar — mudar paleta de cores"
+            value: adjust_palette
+          - label: "Ajustar — mudar estilo visual"
+            value: adjust_style
+          - label: "Recomeçar briefing"
+            value: restart
+
+  - step: 4
+    name: criacao_canva
+    type: agent
+    agent: canva-designer
+    title: "Criar Designs no Canva"
+    condition: aprovacao == "approve"
+    description: |
+      O Image Generator cria TODOS os formatos solicitados via API de geração de imagens.
+
+      ## Para cada formato, executar EXATAMENTE esta sequência:
+
+      ### 1. Construir o prompt de geração (em inglês, detalhado)
+      O prompt deve incluir:
+      - Estilo visual definido pelo Art Director
+      - Elementos visuais (luz volumétrica, cruz, fogo etc.)
+      - Paleta de cores em HEX
+      - Tipografia e composição
+      - Textos do briefing integrados na descrição visual
+      - Referência de qualidade: "professional church graphic design, Hillsong/Elevation Church quality"
+      - Formato/proporção: mencionar se vertical (story) ou quadrado (post) ou horizontal (banner)
+
+      Exemplo de prompt para post:
+      ```
+      Professional church Sunday service Instagram post, cinematic dark background,
+      deep black #0A0A0A with rich golden volumetric light rays descending from above,
+      silhouette of a glowing cross in background with soft bokeh golden particles,
+      elegant serif typography "CULTO DE DOMINGO" centered in white/gold Playfair Display,
+      below: "12 de abril" in light Montserrat, below: "19h" large bold gold #C9A84C,
+      footer: "GÊNESIS CHURCH" small caps, no clipart, editorial quality,
+      1:1 square composition, dramatic lighting, photorealistic render
+      ```
+
+      ### 2. Chamar o endpoint de geração
+      ```
+      POST http://localhost:3000/api/generate
+      {
+        "prompt": "[prompt construído acima]",
+        "formato": "post",
+        "evento": "Culto de Domingo",
+        "eventoSlug": "culto-domingo-12abril",
+        "filename": "Genesis_CultoDomingo_12abril_post.png",
+        "data": "12 de abril",
+        "tema": "[tema se houver]",
+        "categoria": "Cultos",
+        "tags": ["culto", "domingo", "dourado"],
+        "provider": "pollinations"
+      }
+      ```
+      - A imagem é gerada, salva em `public/artes/` e os metadados são registrados automaticamente
+      - Retorna `{ "success": true, "url": "/artes/culto-domingo-12abril/Genesis_...png" }`
+
+      ### 3. Repetir para cada formato solicitado
+      Ajustar o prompt conforme a composição de cada formato:
+      - `post`: composição quadrada, proporção 1:1
+      - `story`: composição vertical dominante, proporção 9:16, CTA no rodapé
+      - `banner`: composição horizontal, proporção 16:9, para projeção
+      - `flyer`: formato A4, informações completas para impressão
+
+      ## Formatos e dimensões
+      | Formato | Dimensão | Nome no arquivo |
+      |---------|----------|-----------------|
+      | Post Instagram | 1080x1080 | _post.png |
+      | Story / WhatsApp | 1080x1920 | _story.png |
+      | Banner Projeção | 1920x1080 | _banner.png |
+      | Flyer A4 | 1240x1754 | _flyer.png |
+
+    input_from:
+      - coleta_briefing
+      - direcao_visual
+    output: designs_criados
+
+  - step: 5
+    name: revisao_qualidade
+    type: agent
+    agent: quality-reviewer
+    title: "Revisão de Qualidade"
+    description: |
+      O Quality Reviewer verifica cada design salvo contra o checklist:
+
+      ## Checklist de Aprovação
+
+      ### Conteúdo
+      - [ ] Nome da igreja está presente e legível
+      - [ ] Nome do evento está claro e em destaque
+      - [ ] Tema/título é o elemento de maior destaque visual
+      - [ ] Versículo (se fornecido) está exibido com elegância
+      - [ ] Data está correta e legível
+      - [ ] Horário está em destaque secundário
+
+      ### Tipografia
+      - [ ] Máximo 2 famílias tipográficas
+      - [ ] Hierarquia clara: título > info > nome da igreja
+      - [ ] Textos legíveis em tela de celular
+      - [ ] Sem texto muito pequeno
+
+      ### Visual
+      - [ ] Não parece arte genérica ou de baixa qualidade
+      - [ ] Sem bordas brancas ou elementos mal recortados
+      - [ ] Fundo com profundidade e textura
+      - [ ] Paleta harmônica — bom contraste fundo/texto
+      - [ ] Composição não poluída
+
+      ### Score mínimo de aprovação: 8/10
+
+      Para designs com score < 8, listar o que deve ser corrigido.
+    input_from: designs_criados
+    output: revisao
+
+  - step: 6
+    name: entrega_final
+    type: checkpoint
+    agent: quality-reviewer
+    title: "Entrega Final"
+    description: |
+      Todos os designs foram criados e salvos em:
+      📁 gerador-artes/public/artes/[evento-slug]/
+
+      Você pode visualizá-los em:
+      🌐 http://localhost:3000/artes
+    questions:
+      - id: resultado
+        label: "Os designs estão aprovados para publicação?"
+        type: choice
+        options:
+          - label: "Aprovados! Entrega concluída."
+            value: approved
+          - label: "Quero ajustes em algum design."
+            value: needs_revision
+          - label: "Criar variação com outro estilo."
+            value: new_style
+
+# Configurações
+settings:
+  output_dir: "gerador-artes/public/artes"
+  memory_file: "squads/criador-artes-genesis/_memory/memories.md"
+  default_church: "Gênesis Church"
+  default_formats:
+    - post
+    - story
+    - banner
+    - flyer
+  quality_threshold: 8
+  file_naming: "Genesis_[Evento]_[Data]_[formato].png"
+  api_base: "http://localhost:3000"
